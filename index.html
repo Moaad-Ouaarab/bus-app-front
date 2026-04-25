@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Casablanca Bus Management</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    
+    <style>
+        :root {
+            --casa-orange: #E67514;
+            --casa-green: #06923E;
+            --casa-dark: #212121;
+            --casa-bg: #f4f7f6;
+        }
+
+        body {
+            background-color: var(--casa-bg);
+            font-family: 'Segoe UI', Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        /* Navbar Styling */
+        .navbar-casa {
+            background-color: var(--casa-dark);
+            border-bottom: 4px solid var(--casa-orange);
+        }
+
+        /* Buttons Overrides */
+        .btn-casa-orange {
+            background-color: var(--casa-orange);
+            border-color: var(--casa-orange);
+            color: white;
+            font-weight: 600;
+        }
+        .btn-casa-orange:hover {
+            background-color: #c5620e;
+            color: white;
+        }
+
+        .btn-casa-dark {
+            background-color: var(--casa-dark);
+            color: white;
+        }
+        .btn-casa-dark:hover {
+            background-color: #000;
+            color: white;
+        }
+
+        /* Card Styling */
+        .card {
+            border: none;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            background-color: white;
+            border-bottom: 1px solid rgba(0,0,0,0.08);
+            padding: 1.25rem;
+        }
+
+        .card-header h2 {
+            font-size: 1.25rem;
+            margin: 0;
+            font-weight: 700;
+            color: var(--casa-dark);
+        }
+
+        /* Table Styling */
+        .table thead th {
+            background-color: var(--casa-green);
+            color: white;
+            border: none;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            padding: 1rem;
+        }
+
+        .table-hover tbody tr:hover {
+            background-color: rgba(230, 117, 20, 0.05);
+        }
+
+        /* Pagination Styling */
+        .page-link {
+            color: var(--casa-dark);
+        }
+        .page-link:hover {
+            color: var(--casa-orange);
+        }
+        .btn-page:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-casa mb-4">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="#">
+                <i class="bi bi-bus-front-fill me-2 fs-3 text-warning"></i>
+                <div>
+                    <div class="fw-bold">Casablanca Bus</div>
+                    <div style="font-size: 0.7rem; color: #ccc;">Management Portal</div>
+                </div>
+            </a>
+            <div class="d-flex">
+                <a href="map.html" class="btn btn-outline-light fw-bold">
+                    <i class="bi bi-map-fill me-1"></i> View Live Map
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        
+        <!-- Configuration Card -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-3">
+                        <label for="backendUrl" class="form-label fw-bold mb-md-0"><i class="bi bi-hdd-network me-1"></i> Backend Configuration</label>
+                    </div>
+                    <div class="col-md-9">
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-link-45deg"></i></span>
+                            <input type="text" id="backendUrl" class="form-control" placeholder="http://localhost:8081" value="http://localhost:8081">
+                            <button class="btn btn-casa-orange" onclick="updateBackendUrl()">
+                                <i class="bi bi-arrow-repeat me-1"></i> Update & Fetch
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Users Table Card -->
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h2><i class="bi bi-people-fill me-2 text-primary"></i> Users Directory</h2>
+                <button class="btn btn-sm btn-outline-dark" onclick="fetchPersons()">
+                    <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+                </button>
+            </div>
+            <div class="card-body p-0">
+                <div id="personsTableContainer">
+                    <!-- Dynamic Content -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Routes Table Card -->
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h2><i class="bi bi-signpost-split-fill me-2 text-success"></i> Bus Routes</h2>
+                <button class="btn btn-sm btn-outline-dark" onclick="fetchRoutes()">
+                    <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+                </button>
+            </div>
+            <div class="card-body p-0">
+                <div id="routesTableContainer">
+                    <!-- Dynamic Content -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        let BACKEND_URL = 'http://localhost:8081';
+        let personsData = [];
+        let routesData = [];
+        let currentPersonPage = 1;
+        let currentRoutePage = 1;
+        const ITEMS_PER_PAGE = 5;
+
+        function updateBackendUrl() {
+            const input = document.getElementById('backendUrl');
+            BACKEND_URL = input.value.trim();
+            if (BACKEND_URL.endsWith('/')) {
+                BACKEND_URL = BACKEND_URL.slice(0, -1);
+            }
+            console.log('Backend URL updated to:', BACKEND_URL);
+            fetchAllData();
+        }
+
+        async function fetchPersons() {
+            const container = document.getElementById('personsTableContainer');
+            // Bootstrap Spinner
+            container.innerHTML = `
+                <div class="text-center p-5">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <p class="mt-2 text-muted small">Loading users data...</p>
+                </div>`;
+
+            try {
+                console.log('Fetching from:', `${BACKEND_URL}/api/users`);
+                const response = await fetch(`${BACKEND_URL}/api/users`);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                personsData = Array.isArray(data) ? data : [];
+                renderPersonsTable();
+            } catch (error) {
+                console.error('Error fetching persons:', error);
+                // Bootstrap Alert
+                container.innerHTML = `<div class="alert alert-danger m-3 d-flex align-items-center" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill fs-4 me-3"></i>
+                    <div>
+                        <strong>Connection Error:</strong> ${error.message}
+                        <div class="small mt-1">Check console for details and verify Backend URL.</div>
+                    </div>
+                </div>`;
+            }
+        }
+
+        async function fetchRoutes() {
+            const container = document.getElementById('routesTableContainer');
+            container.innerHTML = `
+                <div class="text-center p-5">
+                    <div class="spinner-border text-success" role="status"></div>
+                    <p class="mt-2 text-muted small">Loading routes configuration...</p>
+                </div>`;
+
+            try {
+                console.log('Fetching from:', `${BACKEND_URL}/api/routes`);
+                const response = await fetch(`${BACKEND_URL}/api/routes`);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                routesData = Array.isArray(data) ? data : [];
+                renderRoutesTable();
+            } catch (error) {
+                console.error('Error fetching routes:', error);
+                container.innerHTML = `<div class="alert alert-danger m-3 d-flex align-items-center" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill fs-4 me-3"></i>
+                    <div>
+                        <strong>Connection Error:</strong> ${error.message}
+                        <div class="small mt-1">Check console for details and verify Backend URL.</div>
+                    </div>
+                </div>`;
+            }
+        }
+
+        function renderPersonsTable() {
+            const container = document.getElementById('personsTableContainer');
+            
+            if (personsData.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center p-5 text-muted">
+                        <i class="bi bi-inbox fs-1"></i>
+                        <p>No users found in database.</p>
+                    </div>`;
+                return;
+            }
+
+            const totalPages = Math.ceil(personsData.length / ITEMS_PER_PAGE);
+            const startIdx = (currentPersonPage - 1) * ITEMS_PER_PAGE;
+            const endIdx = startIdx + ITEMS_PER_PAGE;
+            const pageData = personsData.slice(startIdx, endIdx);
+
+            let html = `
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>First Name</th>
+                                <th>Last Name</th>
+                                <th>Age</th>
+                                <th>CIN</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            pageData.forEach(person => {
+                html += `
+                    <tr>
+                        <td class="fw-bold text-dark">${person.firstName || '<span class="text-muted">N/A</span>'}</td>
+                        <td>${person.lastName || '<span class="text-muted">N/A</span>'}</td>
+                        <td><span class="badge bg-light text-dark border">${person.age || 'N/A'}</span></td>
+                        <td><code class="text-primary">${person.cin || 'N/A'}</code></td>
+                    </tr>
+                `;
+            });
+
+            html += `
+                        </tbody>
+                    </table>
+                </div>
+                <div class="d-flex justify-content-between align-items-center p-3 bg-light border-top">
+                    <span class="small text-muted">
+                        Showing <strong>${startIdx + 1}-${Math.min(endIdx, personsData.length)}</strong> of <strong>${personsData.length}</strong>
+                    </span>
+                    <div class="btn-group">
+                        <button class="btn btn-sm btn-outline-secondary btn-page" onclick="changePersonPage(-1)" ${currentPersonPage === 1 ? 'disabled' : ''}>
+                            <i class="bi bi-chevron-left"></i> Previous
+                        </button>
+                        <button class="btn btn-sm btn-outline-secondary" disabled>
+                            Page ${currentPersonPage} / ${totalPages}
+                        </button>
+                        <button class="btn btn-sm btn-outline-secondary btn-page" onclick="changePersonPage(1)" ${currentPersonPage === totalPages ? 'disabled' : ''}>
+                            Next <i class="bi bi-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        function renderRoutesTable() {
+            const container = document.getElementById('routesTableContainer');
+            
+            if (routesData.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center p-5 text-muted">
+                        <i class="bi bi-inbox fs-1"></i>
+                        <p>No routes found.</p>
+                    </div>`;
+                return;
+            }
+
+            const totalPages = Math.ceil(routesData.length / ITEMS_PER_PAGE);
+            const startIdx = (currentRoutePage - 1) * ITEMS_PER_PAGE;
+            const endIdx = startIdx + ITEMS_PER_PAGE;
+            const pageData = routesData.slice(startIdx, endIdx);
+
+            let html = `
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Route ID</th>
+                                <th>Name</th>
+                                <th>Type</th>
+                                <th>SRID</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            pageData.forEach(route => {
+                html += `
+                    <tr>
+                        <td><small class="text-muted text-truncate d-inline-block" style="max-width: 100px;">${route.id || 'N/A'}</small></td>
+                        <td class="fw-bold text-success"><i class="bi bi-signpost-2 me-1"></i> ${route.name || 'N/A'}</td>
+                        <td><span class="badge bg-secondary">${route.geom?.type || 'N/A'}</span></td>
+                        <td>${route.geom?.srid || 'N/A'}</td>
+                    </tr>
+                `;
+            });
+
+            html += `
+                        </tbody>
+                    </table>
+                </div>
+                <div class="d-flex justify-content-between align-items-center p-3 bg-light border-top">
+                    <span class="small text-muted">
+                        Showing <strong>${startIdx + 1}-${Math.min(endIdx, routesData.length)}</strong> of <strong>${routesData.length}</strong>
+                    </span>
+                    <div class="btn-group">
+                        <button class="btn btn-sm btn-outline-secondary btn-page" onclick="changeRoutePage(-1)" ${currentRoutePage === 1 ? 'disabled' : ''}>
+                            <i class="bi bi-chevron-left"></i> Previous
+                        </button>
+                        <button class="btn btn-sm btn-outline-secondary" disabled>
+                            Page ${currentRoutePage} / ${totalPages}
+                        </button>
+                        <button class="btn btn-sm btn-outline-secondary btn-page" onclick="changeRoutePage(1)" ${currentRoutePage === totalPages ? 'disabled' : ''}>
+                            Next <i class="bi bi-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        function changePersonPage(delta) {
+            const totalPages = Math.ceil(personsData.length / ITEMS_PER_PAGE);
+            currentPersonPage = Math.max(1, Math.min(totalPages, currentPersonPage + delta));
+            renderPersonsTable();
+        }
+
+        function changeRoutePage(delta) {
+            const totalPages = Math.ceil(routesData.length / ITEMS_PER_PAGE);
+            currentRoutePage = Math.max(1, Math.min(totalPages, currentRoutePage + delta));
+            renderRoutesTable();
+        }
+
+        function fetchAllData() {
+            fetchPersons();
+            fetchRoutes();
+        }
+
+        window.onload = fetchAllData;
+    </script>
+</body>
+</html>

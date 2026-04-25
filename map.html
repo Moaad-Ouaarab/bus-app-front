@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Casablanca Map</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+
+    <style>
+        :root {
+            --casa-orange: #E67514;
+            --casa-green: #06923E;
+            --casa-dark: #212121;
+        }
+
+        body {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background-color: var(--casa-dark);
+        }
+
+        /* --- Navbar --- */
+        .navbar-map {
+            background-color: var(--casa-dark);
+            border-bottom: 3px solid var(--casa-orange);
+            height: 64px;
+            z-index: 1030;
+            padding: 0 10px;
+        }
+
+        .search-input {
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            color: white;
+            border-radius: 20px;
+            padding: 8px 15px;
+            font-size: 0.9rem;
+            width: 100%;
+            transition: all 0.3s;
+        }
+        .search-input:focus { background: white; color: var(--casa-dark); outline: none; }
+        .search-input::placeholder { color: rgba(255, 255, 255, 0.6); }
+
+        /* --- Map --- */
+        .map-wrapper { flex: 1; position: relative; background: #fff; }
+        #map { width: 100%; height: 100%; z-index: 1; }
+
+        /* --- Floating Filters --- */
+        .floating-filters {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 999;
+            display: flex;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 8px 12px;
+            border-radius: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            width: max-content;
+        }
+
+        .filter-chip {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #666;
+            cursor: pointer;
+            user-select: none;
+            padding: 6px 12px;
+            border-radius: 20px;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+        .filter-chip.active { color: white; border-color: transparent; }
+        .filter-chip.active.routes { background-color: var(--casa-orange); }
+        .filter-chip.active.stations { background-color: #0d6efd; }
+        .filter-chip.active.reports { background-color: var(--casa-green); }
+
+        /* --- Sidebar --- */
+        .sidebar-card {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            max-height: 0; z-index: 1020; background: white;
+            transition: max-height 0.3s ease-in-out, opacity 0.3s;
+            overflow: hidden; opacity: 0;
+        }
+        .sidebar-card.open { max-height: 60vh; opacity: 1; box-shadow: 0 10px 30px rgba(0,0,0,0.3); border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; }
+        .sidebar-body { height: 100%; overflow-y: auto; padding: 10px; }
+        .route-dot { height: 12px; width: 12px; border-radius: 50%; display: inline-block; margin-right: 10px; }
+    </style>
+</head>
+<body>
+    
+    <nav class="navbar navbar-map d-flex gap-2 align-items-center">
+        <button class="btn btn-link text-white p-0 fs-3" onclick="toggleSidebar()"><i class="bi bi-list"></i></button>
+        <div class="flex-grow-1">
+            <input type="text" class="search-input" placeholder="Search route..." oninput="filterRoutes(this.value)">
+        </div>
+        <button class="btn btn-outline-light btn-sm fw-bold rounded-pill px-3" onclick="goBack()">Data</button>
+    </nav>
+
+    <div class="map-wrapper">
+        <div id="map"></div>
+        <div class="sidebar-card" id="sidebar">
+            <div class="sidebar-body">
+                <p class="text-muted small ms-2 mb-2">Tap a route to focus. Tap map to reset.</p>
+                <div class="list-group list-group-flush" id="routeList"></div>
+            </div>
+        </div>
+        <div class="floating-filters">
+            <div class="filter-chip active routes" onclick="toggleLayer('routes', this)"><i class="bi bi-bezier2"></i> Routes</div>
+            <div class="filter-chip active stations" onclick="toggleLayer('stations', this)"><i class="bi bi-geo-alt-fill"></i> Stations</div>
+            <div class="filter-chip active reports" onclick="toggleLayer('reports', this)"><i class="bi bi-broadcast"></i> Live</div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    
+    <script>
+        const BACKEND_URL = 'http://localhost:8081';
+        const colors = ['#E67514', '#212121', '#06923E', '#0d6efd', '#6610f2', '#d63384'];
+
+        let map;
+        let routesData = [];
+        let stationsData = [];
+        let routeLayers = {}; 
+        let stationLayerGroup = L.layerGroup();
+        let reportLayerGroup = L.layerGroup();
+        let isSingleView = false;
+
+        function initMap() {
+            map = L.map('map', { zoomControl: false }).setView([33.5731, -7.5898], 12);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
+
+            // Add layers initially
+            stationLayerGroup.addTo(map);
+            reportLayerGroup.addTo(map);
+
+            map.on('click', () => {
+                if(isSingleView) {
+                    isSingleView = false;
+                    drawRoutes(routesData); 
+                    map.setView([33.5731, -7.5898], 12); 
+                }
+            });
+        }
+
+        // --- 1. PARALLEL FETCHING (Non-blocking) ---
+        async function loadData() {
+            try {
+                // Fetch both at the same time
+                const [routesRes, stationsRes] = await Promise.all([
+                    fetch(`${BACKEND_URL}/api/routes`),
+                    fetch(`${BACKEND_URL}/api/stations`)
+                ]);
+
+                routesData = await routesRes.json();
+                stationsData = await stationsRes.json();
+
+                // Draw both
+                renderRouteList(routesData);    
+                drawRoutes(routesData);
+                drawStations(stationsData);
+
+            } catch (e) {
+                console.error("Data loading error:", e);
+            }
+        }
+
+        // --- 2. GEOMETRY PARSING HELPERS ---
+        // Helper for Lines: MULTILINESTRING(...) -> [[lat,lon], ...]
+        function parseWKT(wkt) {
+            if(!wkt) return [];
+            const raw = wkt.replace(/MULTILINESTRING\s*\(\(/gi, '').replace(/\)\)/g, '').trim();
+            return raw.split(/\),\s*\(/).map(line => 
+                line.trim().split(',').map(pt => {
+                    const [lng, lat] = pt.trim().split(/\s+/).map(Number);
+                    return [lat, lng];
+                })
+            );
+        }
+
+        // Helper for Points: POINT(lon lat) -> [lat, lon]
+        function parsePointWKT(input) {
+            // Case 1: Backend sends WKT String "POINT(-7.6 33.5)"
+            if (typeof input === 'string' && input.includes('POINT')) {
+                const raw = input.replace(/POINT\s*\(/gi, '').replace(/\)/g, '').trim();
+                const [lng, lat] = raw.split(/\s+/).map(Number);
+                return [lat, lng]; // Leaflet wants Lat, Lon
+            }
+            // Case 2: Backend sends Object { wkt: "..." }
+            if (input?.wkt) return parsePointWKT(input.wkt);
+            
+            // Case 3: Backend sends Object { latitude: ..., longitude: ... }
+            if (input?.latitude && input?.longitude) return [input.latitude, input.longitude];
+            
+            return null;
+        }
+
+        function drawRoutes(data) {
+            Object.values(routeLayers).forEach(l => map.removeLayer(l));
+            routeLayers = {};
+            
+            data.forEach((r, i) => {
+                const coords = parseWKT(r.geom?.wkt || r.geom); // Handle both structure styles
+                if(!coords.length) return;
+
+                const lines = coords.map(c => L.polyline(c, {
+                    color: colors[i % colors.length],
+                    weight: isSingleView ? 6 : 4,
+                    opacity: isSingleView ? 1 : 0.7
+                }).bindPopup(`<b>${r.name}</b>`));
+
+                const group = L.layerGroup(lines).bindPopup(`<b>${r.name}</b>`);
+                routeLayers[r.id] = group;
+                
+                if(document.querySelector('.filter-chip.routes').classList.contains('active')) {
+                    group.addTo(map);
+                }
+            });
+        }
+
+        function drawStations(data) {
+            stationLayerGroup.clearLayers();
+            data.forEach(s => {
+                // FIX: Use the robust parser
+                const latLng = parsePointWKT(s.geom); 
+                
+                if (latLng) {
+                    const marker = L.circleMarker(latLng, {
+                        radius: 4, color: '#fff', weight: 1, fillColor: '#0d6efd', fillOpacity: 0.9
+                    }).bindPopup(`<small>${s.name}</small>`);
+                    stationLayerGroup.addLayer(marker);
+                } else {
+                    console.warn("Invalid station geometry:", s);
+                }
+            });
+        }
+
+        function renderRouteList(data) {
+            const list = document.getElementById('routeList');
+            list.innerHTML = '';
+            const names = [...new Set(data.map(r => r.name))];
+            
+            names.forEach((name, i) => {
+                const item = document.createElement('button');
+                item.className = 'list-group-item list-group-item-action d-flex align-items-center py-3';
+                item.innerHTML = `<span class="route-dot" style="background:${colors[i%colors.length]}"></span><b>${name}</b>`;
+                item.onclick = (e) => { e.stopPropagation(); focusRoute(name); toggleSidebar(); };
+                list.appendChild(item);
+            });
+        }
+
+        function focusRoute(name) {
+            isSingleView = true;
+            const filtered = routesData.filter(r => r.name === name);
+            drawRoutes(filtered);
+            const allPoints = filtered.flatMap(r => parseWKT(r.geom?.wkt || r.geom).flat());
+            if(allPoints.length) map.fitBounds(allPoints);
+        }
+
+        function filterRoutes(val) {
+            const match = routesData.filter(r => r.name.toLowerCase().includes(val.toLowerCase()));
+            renderRouteList(match);
+            if(val.length > 0) document.getElementById('sidebar').classList.add('open');
+        }
+
+        function toggleLayer(type, el) {
+            el.classList.toggle('active');
+            const on = el.classList.contains('active');
+            if(type === 'stations') on ? map.addLayer(stationLayerGroup) : map.removeLayer(stationLayerGroup);
+            if(type === 'reports') on ? map.addLayer(reportLayerGroup) : map.removeLayer(reportLayerGroup);
+            if(type === 'routes') Object.values(routeLayers).forEach(l => on ? map.addLayer(l) : map.removeLayer(l));
+        }
+
+        // --- 3. LIVE REPORTS FIX ---
+        function initReports() {
+            const src = new EventSource(`${BACKEND_URL}/reports/stream`);
+            src.addEventListener("report", e => {
+                const r = JSON.parse(e.data);
+                
+                addReportIcon(r);
+            });
+            src.onerror = () => console.log("SSE Connection lost, retrying...");
+        }
+
+        function addReportIcon(r) {
+            // FIX: Robust coordinate check (lat/lon OR latitude/longitude)
+            const lat = r.lat || r.latitude;
+            const lon = r.lon || r.longitude;
+
+            if (!lat || !lon) {
+                console.warn("Report received without valid coordinates:", r);
+                return;
+            }
+
+            const ageMs = Date.now() - new Date(r.time).getTime();
+            let color = '#28a745'; 
+            if(ageMs > 600000) color = '#ffc107'; 
+            if(ageMs > 1800000) color = '#dc3545'; 
+
+            const icon = L.divIcon({
+                html: `<i class="bi bi-bus-front-fill" style="color:${color}; font-size:24px; text-shadow:0 2px 5px rgba(0,0,0,0.5);"></i>`,
+                className: 'bus-marker',
+                iconSize: [24,24], iconAnchor: [12,12]
+            });
+
+            L.marker([lat, lon], {icon})
+             .bindPopup(`<b>${r.routeName}</b><br>${r.stationName||'In Transit'}`)
+             .addTo(reportLayerGroup);
+        }
+
+        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
+        function goBack() { window.location.href = 'index.html'; }
+
+        window.onload = () => {
+            initMap();
+            loadData(); // Parallel fetch
+            initReports();
+        };
+    </script>
+</body>
+</html>
