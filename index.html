@@ -26,27 +26,72 @@
         .navbar-casa {
             background-color: var(--casa-dark);
             border-bottom: 4px solid var(--casa-orange);
+            padding: 0.5rem 0;
         }
 
-        /* Buttons Overrides */
-        .btn-casa-orange {
+        .navbar-casa .navbar-brand {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-right: 2rem;
+        }
+
+        .navbar-casa .nav-link {
+            color: #ccc !important;
+            font-weight: 500;
+            margin: 0 0.5rem;
+            padding: 0.5rem 1rem !important;
+            border-radius: 4px;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .navbar-casa .nav-link:hover {
+            color: white !important;
+            background-color: rgba(230, 117, 20, 0.1);
+        }
+
+        .navbar-casa .nav-link.active {
+            color: white !important;
             background-color: var(--casa-orange);
-            border-color: var(--casa-orange);
-            color: white;
-            font-weight: 600;
-        }
-        .btn-casa-orange:hover {
-            background-color: #c5620e;
-            color: white;
         }
 
-        .btn-casa-dark {
-            background-color: var(--casa-dark);
-            color: white;
+        .navbar-casa .nav-link i {
+            margin-right: 0.5rem;
         }
-        .btn-casa-dark:hover {
-            background-color: #000;
+
+        /* User Avatar */
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background-color: var(--casa-orange);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             color: white;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .user-avatar:hover {
+            background-color: #c5620e;
+        }
+
+        .user-avatar-small {
+            background-color: var(--casa-orange);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            transition: background-color 0.3s;
+        }
+        
+        .user-avatar-small:hover {
+            background-color: #c5620e;
         }
 
         /* Card Styling */
@@ -59,15 +104,87 @@
         }
 
         .card-header {
-            background-color: white;
-            border-bottom: 1px solid rgba(0,0,0,0.08);
-            padding: 1.25rem;
+            background: linear-gradient(135deg, var(--casa-orange) 0%, #c5620e 100%);
+            border: none;
+            padding: 1.5rem;
         }
 
         .card-header h2 {
-            font-size: 1.25rem;
+            font-size: 1.5rem;
             margin: 0;
             font-weight: 700;
+            color: white;
+        }
+
+        .card-header i {
+            color: white;
+            margin-right: 0.75rem;
+        }
+
+        /* Profile Info Styling */
+        .profile-info {
+            padding: 2rem;
+        }
+
+        .info-row {
+            display: grid;
+            grid-template-columns: 150px 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(0,0,0,0.08);
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: var(--casa-dark);
+            font-size: 0.95rem;
+        }
+
+        .info-value {
+            color: #2c2c2c;
+            font-size: 0.95rem;
+        }
+
+        .role-badge {
+            display: inline-block;
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .role-admin {
+            background-color: rgba(230, 117, 20, 0.15);
+            color: var(--casa-orange);
+        }
+
+        .role-driver {
+            background-color: rgba(6, 146, 62, 0.15);
+            color: var(--casa-green);
+        }
+
+        .role-user {
+            background-color: rgba(33, 150, 243, 0.15);
+            color: var(--casa-dark);
+        }
+
+        /* Profile Card Tweaks */
+        .profile-card {
+            border: 1px solid rgba(33, 33, 33, 0.06);
+        }
+
+        .profile-card .profile-info {
+            background: white;
+        }
+
+        .profile-card .info-label {
             color: var(--casa-dark);
         }
 
@@ -86,87 +203,152 @@
             background-color: rgba(230, 117, 20, 0.05);
         }
 
-        /* Pagination Styling */
-        .page-link {
-            color: var(--casa-dark);
+        .table tbody td {
+            vertical-align: middle;
+            padding: 1rem;
         }
-        .page-link:hover {
+
+        /* Buttons */
+        .btn-casa-orange {
+            background-color: var(--casa-orange);
+            border-color: var(--casa-orange);
+            color: white;
+            font-weight: 600;
+        }
+        .btn-casa-orange:hover {
+            background-color: #c5620e;
+            color: white;
+        }
+
+        .btn-logout {
+            background-color: #dc3545;
+            border-color: #dc3545;
+            color: white;
+            font-weight: 600;
+        }
+        .btn-logout:hover {
+            background-color: #c82333;
+            color: white;
+        }
+
+        /* Loading Spinner */
+        .loading-container {
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .spinner-border {
             color: var(--casa-orange);
         }
-        .btn-page:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
+
+        /* Alert Styling */
+        .alert-custom {
+            border-radius: 8px;
+            margin-bottom: 2rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .info-row {
+                grid-template-columns: 1fr;
+                gap: 0.5rem;
+            }
+
+            .card-header h2 {
+                font-size: 1.25rem;
+            }
+
+            .profile-info {
+                padding: 1.5rem;
+            }
         }
     </style>
 </head>
 <body>
 
     <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg navbar-dark navbar-casa mb-4">
-        <div class="container">
-            <a class="navbar-brand d-flex align-items-center" href="#">
-                <i class="bi bi-bus-front-fill me-2 fs-3 text-warning"></i>
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-casa">
+        <div class="container-fluid px-3">
+            <a class="navbar-brand d-flex align-items-center" href="index.html">
+                <i class="bi bi-bus-front-fill me-2 fs-5 text-warning"></i>
                 <div>
-                    <div class="fw-bold">Casablanca Bus</div>
-                    <div style="font-size: 0.7rem; color: #ccc;">Management Portal</div>
+                    <div class="fw-bold" style="font-size: 1rem;">Casablanca Bus</div>
+                    <div style="font-size: 0.65rem; color: #999;">Portal</div>
                 </div>
             </a>
-            <div class="d-flex">
-                <a href="map.html" class="btn btn-outline-light fw-bold">
-                    <i class="bi bi-map-fill me-1"></i> View Live Map
-                </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-center gap-1">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="index.html" id="navProfile" data-bs-toggle="tooltip" data-bs-placement="bottom" title="View and edit your profile">
+                            <i class="bi bi-person-circle"></i> Profile
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="map.html" id="navMap" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Real-time vehicle map">
+                            <i class="bi bi-map-fill"></i> Live Map
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="report.html" id="navReport" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Driver reporting interface">
+                            <i class="bi bi-pencil-square"></i> Report
+                        </a>
+                    </li>
+                    
+                    <li class="nav-item ms-3 ms-lg-2">
+                        <div class="dropdown">
+                            <button class="btn btn-link text-decoration-none p-0 d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <div class="user-avatar-small" id="userAvatarNav" style="width: 36px; height: 36px; font-size: 0.85rem;">
+                                    --
+                                </div>
+                                <i class="bi bi-chevron-down text-white" style="font-size: 0.85rem;"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><h6 class="dropdown-header" id="userNameDropdown">User</h6></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="index.html"><i class="bi bi-person me-2"></i> View Profile</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-danger" href="javascript:logout()"><i class="bi bi-box-arrow-right me-2"></i> Logout</a></li>
+                            </ul>
+                        </div>
+                    </li>
+                </ul>
             </div>
         </div>
     </nav>
 
-    <div class="container">
-        
-        <!-- Configuration Card -->
-        <div class="card mb-4">
-            <div class="card-body">
-                <div class="row align-items-center">
-                    <div class="col-md-3">
-                        <label for="backendUrl" class="form-label fw-bold mb-md-0"><i class="bi bi-hdd-network me-1"></i> Backend Configuration</label>
-                    </div>
-                    <div class="col-md-9">
-                        <div class="input-group">
-                            <span class="input-group-text bg-light"><i class="bi bi-link-45deg"></i></span>
-                            <input type="text" id="backendUrl" class="form-control" placeholder="http://localhost:8081" value="http://localhost:8081">
-                            <button class="btn btn-casa-orange" onclick="updateBackendUrl()">
-                                <i class="bi bi-arrow-repeat me-1"></i> Update & Fetch
-                            </button>
-                        </div>
-                    </div>
+    <div class="container mt-4">
+        <!-- Profile Card -->
+        <div class="card profile-card mb-4">
+            <div class="card-header">
+                <h2><i class="bi bi-person-circle"></i> My Profile</h2>
+            </div>
+            <div id="profileContainer" class="card-body p-0">
+                <div class="loading-container">
+                    <div class="spinner-border" role="status"></div>
+                    <p class="mt-2 text-muted">Loading profile...</p>
                 </div>
             </div>
         </div>
 
-        <!-- Users Table Card -->
-        <div class="card">
+        <!-- Admin Panel -->
+        <div id="adminPanel" class="card mt-4" style="display: none;">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <h2><i class="bi bi-people-fill me-2 text-primary"></i> Users Directory</h2>
-                <button class="btn btn-sm btn-outline-dark" onclick="fetchPersons()">
-                    <i class="bi bi-arrow-clockwise me-1"></i> Refresh
-                </button>
-            </div>
-            <div class="card-body p-0">
-                <div id="personsTableContainer">
-                    <!-- Dynamic Content -->
+                <div>
+                    <h2><i class="bi bi-people-fill"></i> Users Management</h2>
                 </div>
-            </div>
-        </div>
-
-        <!-- Routes Table Card -->
-        <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h2><i class="bi bi-signpost-split-fill me-2 text-success"></i> Bus Routes</h2>
-                <button class="btn btn-sm btn-outline-dark" onclick="fetchRoutes()">
+                <button class="btn btn-sm btn-outline-light" onclick="loadAllUsers()">
                     <i class="bi bi-arrow-clockwise me-1"></i> Refresh
                 </button>
             </div>
-            <div class="card-body p-0">
-                <div id="routesTableContainer">
-                    <!-- Dynamic Content -->
+            <div id="usersTableContainer" class="card-body p-0">
+                <div class="loading-container">
+                    <div class="spinner-border" role="status"></div>
+                    <p class="mt-2 text-muted">Loading users...</p>
                 </div>
             </div>
         </div>
@@ -174,194 +356,163 @@
 
     <!-- Bootstrap JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/bus-app/js/app-common.js"></script>
 
     <script>
-        let BACKEND_URL = 'http://localhost:8081';
-        let personsData = [];
-        let routesData = [];
-        let currentPersonPage = 1;
-        let currentRoutePage = 1;
-        const ITEMS_PER_PAGE = 5;
+        const BACKEND_URL = globalThis.BACKEND_URL;
+        const escapeHtml = BusApp.escapeHtml;
+        const getInitials = BusApp.getInitials;
 
-        function updateBackendUrl() {
-            const input = document.getElementById('backendUrl');
-            BACKEND_URL = input.value.trim();
-            if (BACKEND_URL.endsWith('/')) {
-                BACKEND_URL = BACKEND_URL.slice(0, -1);
+        document.addEventListener('DOMContentLoaded', () => {
+            BusApp.initTooltips();
+        });
+
+        let currentUserProfile = null;
+
+        // Initialize page on load
+        window.addEventListener('load', () => {
+            loadProfile();
+        });
+
+        // Load user profile
+        async function loadProfile() {
+            const container = document.getElementById('profileContainer');
+            
+            try {
+                const response = await fetch(`${BACKEND_URL}/api/users/profile`);
+                
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        window.location.href = '/bus-app/security/login/login.html';
+                        return;
+                    }
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const profile = await response.json();
+                currentUserProfile = profile;
+                
+                // Update navbar avatar and dropdown
+                const initials = getInitials(profile.name);
+                document.getElementById('userAvatarNav').textContent = initials;
+                document.getElementById('userNameDropdown').textContent = profile.name || 'User';
+                
+                // Mark active nav link
+                document.querySelectorAll('.navbar-nav .nav-link').forEach(link => link.classList.remove('active'));
+                document.getElementById('navProfile').classList.add('active');
+                
+                // Render profile info
+                renderProfileInfo(profile);
+                
+                // Show admin panel if user is admin
+                if (profile.role && profile.role.toLowerCase() === 'admin') {
+                    document.getElementById('adminPanel').style.display = 'block';
+                    loadAllUsers();
+                } else {
+                    document.getElementById('adminPanel').style.display = 'none';
+                }
+            } catch (error) {
+                console.error('Error loading profile:', error);
+                document.getElementById('adminPanel').style.display = 'none';
+                container.innerHTML = `<div class="alert alert-danger m-3 d-flex align-items-center" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill fs-4 me-3"></i>
+                    <div>
+                        <strong>Error:</strong> ${error.message}
+                    </div>
+                </div>`;
             }
-            console.log('Backend URL updated to:', BACKEND_URL);
-            fetchAllData();
         }
 
-        async function fetchPersons() {
-            const container = document.getElementById('personsTableContainer');
-            // Bootstrap Spinner
+        // Render profile information
+        function renderProfileInfo(profile) {
+            const container = document.getElementById('profileContainer');
+            const roleClass = getRoleClass(profile.role);
+            
             container.innerHTML = `
-                <div class="text-center p-5">
-                    <div class="spinner-border text-primary" role="status"></div>
-                    <p class="mt-2 text-muted small">Loading users data...</p>
-                </div>`;
+                <div class="profile-info">
+                    <div class="info-row">
+                        <div class="info-label">ID</div>
+                        <div class="info-value">${escapeHtml(profile.id || 'N/A')}</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Name</div>
+                        <div class="info-value">${escapeHtml(profile.name || 'N/A')}</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Email</div>
+                        <div class="info-value">${escapeHtml(profile.email || 'N/A')}</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Role</div>
+                        <div class="info-value">
+                            <span class="role-badge ${roleClass}">${escapeHtml(profile.role || 'N/A')}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
 
+        // Load all users for admin panel
+        async function loadAllUsers() {
+            const container = document.getElementById('usersTableContainer');
+            
             try {
-                console.log('Fetching from:', `${BACKEND_URL}/api/users`);
                 const response = await fetch(`${BACKEND_URL}/api/users`);
                 
                 if (!response.ok) {
                     throw new Error(`HTTP error! status: ${response.status}`);
                 }
                 
-                const data = await response.json();
-                personsData = Array.isArray(data) ? data : [];
-                renderPersonsTable();
+                const users = await response.json();
+                renderUsersTable(Array.isArray(users) ? users : []);
             } catch (error) {
-                console.error('Error fetching persons:', error);
-                // Bootstrap Alert
+                console.error('Error loading users:', error);
                 container.innerHTML = `<div class="alert alert-danger m-3 d-flex align-items-center" role="alert">
                     <i class="bi bi-exclamation-triangle-fill fs-4 me-3"></i>
                     <div>
-                        <strong>Connection Error:</strong> ${error.message}
-                        <div class="small mt-1">Check console for details and verify Backend URL.</div>
+                        <strong>Error:</strong> ${error.message}
                     </div>
                 </div>`;
             }
         }
 
-        async function fetchRoutes() {
-            const container = document.getElementById('routesTableContainer');
-            container.innerHTML = `
-                <div class="text-center p-5">
-                    <div class="spinner-border text-success" role="status"></div>
-                    <p class="mt-2 text-muted small">Loading routes configuration...</p>
-                </div>`;
-
-            try {
-                console.log('Fetching from:', `${BACKEND_URL}/api/routes`);
-                const response = await fetch(`${BACKEND_URL}/api/routes`);
-                
-                if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
-                }
-                
-                const data = await response.json();
-                routesData = Array.isArray(data) ? data : [];
-                renderRoutesTable();
-            } catch (error) {
-                console.error('Error fetching routes:', error);
-                container.innerHTML = `<div class="alert alert-danger m-3 d-flex align-items-center" role="alert">
-                    <i class="bi bi-exclamation-triangle-fill fs-4 me-3"></i>
-                    <div>
-                        <strong>Connection Error:</strong> ${error.message}
-                        <div class="small mt-1">Check console for details and verify Backend URL.</div>
-                    </div>
-                </div>`;
-            }
-        }
-
-        function renderPersonsTable() {
-            const container = document.getElementById('personsTableContainer');
+        // Render users table
+        function renderUsersTable(users) {
+            const container = document.getElementById('usersTableContainer');
             
-            if (personsData.length === 0) {
+            if (users.length === 0) {
                 container.innerHTML = `
                     <div class="text-center p-5 text-muted">
                         <i class="bi bi-inbox fs-1"></i>
-                        <p>No users found in database.</p>
+                        <p>No users found.</p>
                     </div>`;
                 return;
             }
-
-            const totalPages = Math.ceil(personsData.length / ITEMS_PER_PAGE);
-            const startIdx = (currentPersonPage - 1) * ITEMS_PER_PAGE;
-            const endIdx = startIdx + ITEMS_PER_PAGE;
-            const pageData = personsData.slice(startIdx, endIdx);
 
             let html = `
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0">
                         <thead>
                             <tr>
-                                <th>First Name</th>
-                                <th>Last Name</th>
-                                <th>Age</th>
-                                <th>CIN</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-            `;
-
-            pageData.forEach(person => {
-                html += `
-                    <tr>
-                        <td class="fw-bold text-dark">${person.firstName || '<span class="text-muted">N/A</span>'}</td>
-                        <td>${person.lastName || '<span class="text-muted">N/A</span>'}</td>
-                        <td><span class="badge bg-light text-dark border">${person.age || 'N/A'}</span></td>
-                        <td><code class="text-primary">${person.cin || 'N/A'}</code></td>
-                    </tr>
-                `;
-            });
-
-            html += `
-                        </tbody>
-                    </table>
-                </div>
-                <div class="d-flex justify-content-between align-items-center p-3 bg-light border-top">
-                    <span class="small text-muted">
-                        Showing <strong>${startIdx + 1}-${Math.min(endIdx, personsData.length)}</strong> of <strong>${personsData.length}</strong>
-                    </span>
-                    <div class="btn-group">
-                        <button class="btn btn-sm btn-outline-secondary btn-page" onclick="changePersonPage(-1)" ${currentPersonPage === 1 ? 'disabled' : ''}>
-                            <i class="bi bi-chevron-left"></i> Previous
-                        </button>
-                        <button class="btn btn-sm btn-outline-secondary" disabled>
-                            Page ${currentPersonPage} / ${totalPages}
-                        </button>
-                        <button class="btn btn-sm btn-outline-secondary btn-page" onclick="changePersonPage(1)" ${currentPersonPage === totalPages ? 'disabled' : ''}>
-                            Next <i class="bi bi-chevron-right"></i>
-                        </button>
-                    </div>
-                </div>
-            `;
-
-            container.innerHTML = html;
-        }
-
-        function renderRoutesTable() {
-            const container = document.getElementById('routesTableContainer');
-            
-            if (routesData.length === 0) {
-                container.innerHTML = `
-                    <div class="text-center p-5 text-muted">
-                        <i class="bi bi-inbox fs-1"></i>
-                        <p>No routes found.</p>
-                    </div>`;
-                return;
-            }
-
-            const totalPages = Math.ceil(routesData.length / ITEMS_PER_PAGE);
-            const startIdx = (currentRoutePage - 1) * ITEMS_PER_PAGE;
-            const endIdx = startIdx + ITEMS_PER_PAGE;
-            const pageData = routesData.slice(startIdx, endIdx);
-
-            let html = `
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
-                        <thead>
-                            <tr>
-                                <th>Route ID</th>
+                                <th>ID</th>
                                 <th>Name</th>
-                                <th>Type</th>
-                                <th>SRID</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Provider</th>
                             </tr>
                         </thead>
                         <tbody>
             `;
 
-            pageData.forEach(route => {
+            users.forEach(user => {
+                const roleClass = getRoleClass(user.role);
                 html += `
                     <tr>
-                        <td><small class="text-muted text-truncate d-inline-block" style="max-width: 100px;">${route.id || 'N/A'}</small></td>
-                        <td class="fw-bold text-success"><i class="bi bi-signpost-2 me-1"></i> ${route.name || 'N/A'}</td>
-                        <td><span class="badge bg-secondary">${route.geom?.type || 'N/A'}</span></td>
-                        <td>${route.geom?.srid || 'N/A'}</td>
+                        <td><small>${escapeHtml(user.id || '')}</small></td>
+                        <td>${escapeHtml(user.name || '')}</td>
+                        <td>${escapeHtml(user.email || '')}</td>
+                        <td><span class="role-badge ${roleClass}">${escapeHtml(user.role || '')}</span></td>
+                        <td>${escapeHtml(user.provider || 'local')}</td>
                     </tr>
                 `;
             });
@@ -370,45 +521,22 @@
                         </tbody>
                     </table>
                 </div>
-                <div class="d-flex justify-content-between align-items-center p-3 bg-light border-top">
-                    <span class="small text-muted">
-                        Showing <strong>${startIdx + 1}-${Math.min(endIdx, routesData.length)}</strong> of <strong>${routesData.length}</strong>
-                    </span>
-                    <div class="btn-group">
-                        <button class="btn btn-sm btn-outline-secondary btn-page" onclick="changeRoutePage(-1)" ${currentRoutePage === 1 ? 'disabled' : ''}>
-                            <i class="bi bi-chevron-left"></i> Previous
-                        </button>
-                        <button class="btn btn-sm btn-outline-secondary" disabled>
-                            Page ${currentRoutePage} / ${totalPages}
-                        </button>
-                        <button class="btn btn-sm btn-outline-secondary btn-page" onclick="changeRoutePage(1)" ${currentRoutePage === totalPages ? 'disabled' : ''}>
-                            Next <i class="bi bi-chevron-right"></i>
-                        </button>
-                    </div>
-                </div>
             `;
 
             container.innerHTML = html;
         }
 
-        function changePersonPage(delta) {
-            const totalPages = Math.ceil(personsData.length / ITEMS_PER_PAGE);
-            currentPersonPage = Math.max(1, Math.min(totalPages, currentPersonPage + delta));
-            renderPersonsTable();
+        // Helper functions
+        function getRoleClass(role) {
+            if (!role) return 'role-user';
+            const roleLower = role.toLowerCase();
+            switch(roleLower) {
+                case 'admin':
+                    return 'role-admin';
+                default:
+                    return 'role-user';
+            }
         }
-
-        function changeRoutePage(delta) {
-            const totalPages = Math.ceil(routesData.length / ITEMS_PER_PAGE);
-            currentRoutePage = Math.max(1, Math.min(totalPages, currentRoutePage + delta));
-            renderRoutesTable();
-        }
-
-        function fetchAllData() {
-            fetchPersons();
-            fetchRoutes();
-        }
-
-        window.onload = fetchAllData;
     </script>
 </body>
 </html>

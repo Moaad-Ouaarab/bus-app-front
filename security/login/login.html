@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+
+    <link rel="stylesheet" href="login.css">
+
+    <!-- Bootstrap Icons (used for the bus logo) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+    <!-- Remplacez https://google.com par l'URL ci-dessous -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+</head>
+
+<body>
+
+    <main class="login-page">
+        <section class="login-card" aria-label="Login panel">
+            <a class="portal-logo" href="/bus-app/map.html" aria-label="Open live map">
+                <i class="bi bi-bus-front-fill portal-logo__icon" aria-hidden="true"></i>
+                <span class="portal-logo__text">
+                    <span class="portal-logo__title">Casablanca Bus</span>
+                    <span class="portal-logo__subtitle">Portal</span>
+                </span>
+            </a>
+
+            <div class="brand">
+                <span class="brand-dot" aria-hidden="true"></span>
+                <h1>Casablanca Bus Tracker</h1>
+            </div>
+
+            <div class="accent-line" aria-hidden="true"></div>
+
+            <div class="status" id="statusMessage" hidden></div>
+
+            <!-- Local login form -->
+            <form class="login-form" id="localLoginForm">
+                <div class="input-group">
+                    <label for="email">email</label>
+                    <input id="email" name="email" type="email" placeholder="you@example.com" required />
+                </div>
+
+                <div class="input-group">
+                    <label for="password">password</label>
+                    <input id="password" name="password" type="password" placeholder="••••••••" required />
+                </div>
+
+                <div class="actions">
+                    <button type="submit" class="btn btn-login">Login</button>
+                    <button type="button" class="btn btn-register" id="registerBtn">Register</button>
+                </div>
+            </form>
+
+            <div class="divider">or</div>
+
+            <!-- Google login slot -->
+            <p class="google-slot-label">Continue with Google</p>
+            <div  id="googleSignInDiv" class="google-slot">
+                
+            </div>
+
+            <p class="footer-note">© Bus App — Casablanca Edition</p>
+        </section>
+    </main>
+
+
+
+    <script>
+        let BACKEND_URL = 'http://localhost:8081';
+
+        function showMessage(message, type = 'danger') {
+            const statusEl = document.getElementById('statusMessage');
+            statusEl.className = `status alert alert-${type} alert-dismissible fade show`;
+            statusEl.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            `;
+            statusEl.removeAttribute('hidden');
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function redirectToLogin(message = 'Please login to continue.') {
+            showMessage(`<strong>Session Expired:</strong> ${escapeHtml(message)}`, 'warning');
+        }
+
+        document.getElementById("localLoginForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const email = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value;
+
+            try {
+                const res = await fetch(`${BACKEND_URL}/api/auth/login`, {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ email, password }),
+                  credentials: "include"
+                });
+                
+                const contentType = res.headers.get('content-type');
+                let data;
+                
+                if (contentType && contentType.includes('application/json')) {
+                    data = await res.json();
+                } else {
+                    const text = await res.text();
+                    console.warn('Backend returned non-JSON response:', text);
+                    data = {};
+                }
+                
+                if (!res.ok) {
+                    const errorMsg = data.message || data.error || 'Invalid credentials';
+                    throw new Error(errorMsg);
+                }
+                console.log(data);
+
+                globalThis.location.href = "/bus-app/index.html";
+            } catch (err) {
+                console.error('Login error:', err);
+                showMessage(`<strong>Login Failed:</strong> ${escapeHtml(err.message)}`, 'danger');
+            }
+        });
+
+        // Register button action (replace with your register page/route)
+        document.getElementById("registerBtn").addEventListener("click", () => {
+             globalThis.location.href = "./register.html";
+        });
+
+
+
+        function initializeGsi() {
+            if (typeof google === "undefined") {
+                setTimeout(initializeGsi, 100);
+            } else {
+                google.accounts.id.initialize({
+                    client_id: "1015610331198-chlaaf74h0064f3v19ph3k5oae9revg2.apps.googleusercontent.com",
+                    callback: handleCredentialResponse
+                });
+
+                const googleContainer = document.getElementById("googleSignInDiv");
+                const containerWidth = Math.max(googleContainer.clientWidth, 240);
+
+                google.accounts.id.renderButton(
+                    googleContainer,
+                    { theme: "outline", size: "large", shape: "rectangular", text: "continue_with", width: containerWidth }
+                );
+
+                google.accounts.id.prompt();
+            }
+        }
+
+        async function handleCredentialResponse(response) {
+            console.log("Token reçu de Google, envoi au backend...");
+
+            try {
+                if (!response || !response.credential) {
+                    throw new Error('Google sign-in failed (missing credential).');
+                }
+
+                const res = await fetch(`${BACKEND_URL}/api/auth/google`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include',
+                    // On envoie l'objet entier qui contient le champ 'credential' (le JWT)
+                    body: JSON.stringify(response)
+                });
+
+                if (!res.ok) {
+                    const contentType = res.headers.get('content-type');
+                    let errorMsg = `HTTP Error ${res.status}`;
+                    
+                    if (contentType && contentType.includes('application/json')) {
+                        const errorData = await res.json();
+                        errorMsg = errorData.message || errorData.error || errorMsg;
+                    } else {
+                        errorMsg = await res.text();
+                    }
+                    throw new Error(errorMsg);
+                }
+
+                const contentType = res.headers.get('content-type');
+                let data = null;
+                if (contentType && contentType.includes('application/json')) {
+                    data = await res.json();
+                } else {
+                    // Some backends return an empty body on success (cookies only).
+                    const text = await res.text();
+                    data = text ? { message: text } : {};
+                }
+
+                console.log("Authentification réussie !", data);
+                showMessage('✓ <strong>Login Successful!</strong> Redirecting...', 'success');
+
+                // Redirect after a short delay
+                setTimeout(() => {
+                    globalThis.location.href = '/bus-app/index.html';
+                }, 1500);
+
+            } catch (error) {
+                console.error("Erreur lors de l'envoi au backend :", error);
+                showMessage(`<strong>Login Failed:</strong> ${escapeHtml(error.message)}`, 'danger');
+            }
+
+        }
+
+        // CORRECTION : Ne pas mettre de parenthèses ici, sinon la fonction s'exécute trop tôt
+        window.addEventListener("load", initializeGsi);
+        window.addEventListener("resize", () => {
+            const googleContainer = document.getElementById("googleSignInDiv");
+            if (!googleContainer || typeof google === "undefined") {
+                return;
+            }
+            googleContainer.innerHTML = "";
+            const containerWidth = Math.max(googleContainer.clientWidth, 240);
+            google.accounts.id.renderButton(
+                googleContainer,
+                { theme: "outline", size: "large", shape: "rectangular", text: "continue_with", width: containerWidth }
+            );
+        });
+    </script>
+</body>
+
+</html>

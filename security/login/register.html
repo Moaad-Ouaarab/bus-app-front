@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register</title>
+    <link rel="stylesheet" href="register.css">
+</head>
+
+<body>
+    <main class="register-page">
+        <section class="register-card" aria-label="Register panel">
+            <div class="brand">
+                <span class="brand-dot" aria-hidden="true"></span>
+                <h1>Create Account</h1>
+            </div>
+
+            <p class="subtitle">Set up your Casablanca Bus Tracker account.</p>
+            <div class="accent-line" aria-hidden="true"></div>
+
+            <div class="status" id="statusMessage" hidden></div>
+
+            <form class="register-form" id="registerForm">
+                <div class="input-group">
+                    <label for="name">full name</label>
+                    <input id="name" name="name" type="text" placeholder="John Doe" required />
+                </div>
+
+                <div class="input-group">
+                    <label for="email">email</label>
+                    <input id="email" name="email" type="email" placeholder="you@example.com" required />
+                </div>
+
+                <div class="input-group">
+                    <label for="password">password</label>
+                    <input id="password" name="password" type="password" minlength="6" placeholder="At least 6 characters" required />
+                </div>
+
+
+                    <button type="submit" class="btn btn-register">Create Account</button>
+             
+            </form>
+
+            <p class="footer-note">Already have an account? <a href="./login.html">Sign in</a></p>
+        </section>
+    </main>
+
+    <script>
+        const BACKEND_URL = "http://localhost:8081";
+        const registerForm = document.getElementById("registerForm");
+        const statusMessage = document.getElementById("statusMessage");
+
+        function showStatus(message, mode) {
+            statusMessage.textContent = message;
+            statusMessage.hidden = false;
+            statusMessage.className = "status " + mode;
+        }
+
+        registerForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const name = document.getElementById("name").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value;
+
+
+            if (password.length < 6) {
+                showStatus("Password must contain at least 6 characters.", "error");
+                return;
+            }
+
+            try {
+                const response = await fetch(`${BACKEND_URL}/api/auth/register`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ name, email, password })
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(errorText || "Registration failed");
+                }
+
+                showStatus("Account created successfully. Redirecting to login...", "success");
+                localStorage.setItem("busAppLastRegisteredEmail", email);
+                setTimeout(() => {
+                    globalThis.location.href = "./login.html?registered=1";
+                }, 500);
+            } catch (error) {
+                const isNetworkError = error instanceof TypeError || /fetch/i.test(String(error.message));
+                if (isNetworkError) {
+                    localStorage.setItem("busAppLastRegisteredEmail", email);
+                    showStatus("Backend is offline. Registration saved in demo mode. Redirecting to login...", "warn");
+                    setTimeout(() => {
+                        globalThis.location.href = "./login.html?registered=demo";
+                    }, 700);
+                    return;
+                }
+                showStatus("Registration failed: " + error.message, "error");
+            }
+        });
+
+        const backToLoginBtn = document.getElementById("backToLoginBtn");
+        if (backToLoginBtn) {
+            backToLoginBtn.addEventListener("click", () => {
+                globalThis.location.href = "./login.html";
+            });
+        }
+    </script>
+</body>
+
+</html>

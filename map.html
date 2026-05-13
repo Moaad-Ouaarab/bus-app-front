@@ -28,12 +28,59 @@
         }
 
         /* --- Navbar --- */
-        .navbar-map {
+        .navbar-casa {
             background-color: var(--casa-dark);
-            border-bottom: 3px solid var(--casa-orange);
-            height: 64px;
+            border-bottom: 4px solid var(--casa-orange);
+            padding: 0.5rem 0;
             z-index: 1030;
-            padding: 0 10px;
+        }
+
+        .navbar-casa .navbar-brand {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-right: 2rem;
+        }
+
+        .navbar-casa .nav-link {
+            color: #ccc !important;
+            font-weight: 500;
+            margin: 0 0.5rem;
+            padding: 0.5rem 1rem !important;
+            border-radius: 4px;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .navbar-casa .nav-link:hover {
+            color: white !important;
+            background-color: rgba(230, 117, 20, 0.1);
+        }
+
+        .navbar-casa .nav-link.active {
+            color: white !important;
+            background-color: var(--casa-orange);
+        }
+
+        .navbar-casa .nav-link i {
+            margin-right: 0.5rem;
+        }
+
+        .navbar-casa .navbar-toggler {
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .user-avatar-small {
+            background-color: var(--casa-orange);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            transition: background-color 0.3s;
+        }
+        .user-avatar-small:hover {
+            background-color: #c5620e;
         }
 
         .search-input {
@@ -44,7 +91,9 @@
             padding: 8px 15px;
             font-size: 0.9rem;
             width: 100%;
+            max-width: 300px;
             transition: all 0.3s;
+            margin: 0 1rem;
         }
         .search-input:focus { background: white; color: var(--casa-dark); outline: none; }
         .search-input::placeholder { color: rgba(255, 255, 255, 0.6); }
@@ -102,12 +151,63 @@
 </head>
 <body>
     
-    <nav class="navbar navbar-map d-flex gap-2 align-items-center">
-        <button class="btn btn-link text-white p-0 fs-3" onclick="toggleSidebar()"><i class="bi bi-list"></i></button>
-        <div class="flex-grow-1">
-            <input type="text" class="search-input" placeholder="Search route..." oninput="filterRoutes(this.value)">
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-casa">
+        <div class="container-fluid px-3">
+            <a class="navbar-brand d-flex align-items-center" href="index.html">
+                <i class="bi bi-bus-front-fill me-2 fs-5 text-warning"></i>
+                <div>
+                    <div class="fw-bold" style="font-size: 1rem;">Casablanca Bus</div>
+                    <div style="font-size: 0.65rem; color: #999;">Portal</div>
+                </div>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMapNav" aria-controls="navbarMapNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarMapNav">
+                <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-center gap-1">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html" id="navProfile" data-bs-toggle="tooltip" data-bs-placement="bottom" title="View and edit your profile">
+                            <i class="bi bi-person-circle"></i> Profile
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="map.html" id="navMap" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Real-time vehicle map">
+                            <i class="bi bi-map-fill"></i> Live Map
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="report.html" id="navReport" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Driver reporting interface">
+                            <i class="bi bi-pencil-square"></i> Report
+                        </a>
+                    </li>
+
+                    <li class="nav-item ms-lg-2">
+                        <button class="btn btn-link text-white p-0 fs-5 nav-link" onclick="toggleSidebar()" title="Toggle routes list" data-bs-toggle="tooltip" data-bs-placement="bottom">
+                            <i class="bi bi-list"></i><span class="d-none d-lg-inline"> Routes</span>
+                        </button>
+                    </li>
+
+                    <li class="nav-item ms-3 ms-lg-2">
+                        <div class="dropdown">
+                            <button class="btn btn-link text-decoration-none p-0 d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <div class="user-avatar-small" id="userAvatarNav" style="width: 36px; height: 36px; font-size: 0.85rem;">--</div>
+                                <i class="bi bi-chevron-down text-white" style="font-size: 0.85rem;"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><h6 class="dropdown-header" id="userNameDropdown">User</h6></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="index.html"><i class="bi bi-person me-2"></i> View Profile</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-danger" href="javascript:logout()"><i class="bi bi-box-arrow-right me-2"></i> Logout</a></li>
+                            </ul>
+                        </div>
+                    </li>
+                </ul>
+                <div class="d-flex ms-lg-3 mt-2 mt-lg-0">
+                    <input type="text" class="search-input" placeholder="Search route..." oninput="filterRoutes(this.value)">
+                </div>
+            </div>
         </div>
-        <button class="btn btn-outline-light btn-sm fw-bold rounded-pill px-3" onclick="goBack()">Data</button>
     </nav>
 
     <div class="map-wrapper">
@@ -127,9 +227,24 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <script>
+        // Map can be opened while logged out; suppress auth/permission popups.
+        globalThis.BusAppConfig = {
+            showAccessDeniedAlert: false,
+            showSessionExpiredAlert: false,
+            redirectToLogin: false
+        };
+    </script>
+    <script src="/bus-app/js/app-common.js"></script>
     
     <script>
-        const BACKEND_URL = 'http://localhost:8081';
+        const BACKEND_URL = globalThis.BACKEND_URL;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            BusApp.initTooltips();
+            BusApp.initNavbarUserMenu();
+        });
+
         const colors = ['#E67514', '#212121', '#06923E', '#0d6efd', '#6610f2', '#d63384'];
 
         let map;
@@ -158,24 +273,93 @@
         }
 
         // --- 1. PARALLEL FETCHING (Non-blocking) ---
-        async function loadData() {
+        // Simple caching to avoid refetching on every reload.
+        const CACHE_TTL_MS = 30 * 60 * 1000; // 30 minutes
+        const CACHE_KEYS = {
+            routes: 'busapp_cache_routes_v1',
+            stations: 'busapp_cache_stations_v1'
+        };
+
+        function readCache(key) {
             try {
-                // Fetch both at the same time
-                const [routesRes, stationsRes] = await Promise.all([
-                    fetch(`${BACKEND_URL}/api/routes`),
-                    fetch(`${BACKEND_URL}/api/stations`)
+                const raw = globalThis.localStorage?.getItem(key);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (!parsed || typeof parsed !== 'object') return null;
+                return parsed;
+            } catch {
+                return null;
+            }
+        }
+
+        function writeCache(key, data) {
+            try {
+                const payload = {
+                    savedAt: Date.now(),
+                    expiresAt: Date.now() + CACHE_TTL_MS,
+                    data
+                };
+                globalThis.localStorage?.setItem(key, JSON.stringify(payload));
+            } catch {
+                // Ignore quota / JSON errors.
+            }
+        }
+
+        function isCacheFresh(entry) {
+            return Boolean(entry && entry.expiresAt && Date.now() < entry.expiresAt);
+        }
+
+        async function fetchJson(url) {
+            const res = await fetch(url);
+            if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
+            return res.json();
+        }
+
+        function renderAll() {
+            renderRouteList(routesData);
+            drawRoutes(routesData);
+            drawStations(stationsData);
+        }
+
+        async function loadData() {
+            const cachedRoutes = readCache(CACHE_KEYS.routes);
+            const cachedStations = readCache(CACHE_KEYS.stations);
+
+            const hasCachedRoutes = Array.isArray(cachedRoutes?.data);
+            const hasCachedStations = Array.isArray(cachedStations?.data);
+
+            // If we have any cached data, render it immediately for a fast startup.
+            if (hasCachedRoutes) routesData = cachedRoutes.data;
+            if (hasCachedStations) stationsData = cachedStations.data;
+            if (hasCachedRoutes || hasCachedStations) {
+                try { renderAll(); } catch (e) { console.warn('Render cached data failed:', e); }
+            }
+
+            const routesFresh = isCacheFresh(cachedRoutes);
+            const stationsFresh = isCacheFresh(cachedStations);
+
+            // If both are fresh, skip network calls entirely.
+            if (routesFresh && stationsFresh) return;
+
+            try {
+                // Fetch only the missing/stale resources (in parallel).
+                const [routes, stations] = await Promise.all([
+                    routesFresh ? Promise.resolve(routesData) : fetchJson(`${BACKEND_URL}/api/routes`),
+                    stationsFresh ? Promise.resolve(stationsData) : fetchJson(`${BACKEND_URL}/api/stations`)
                 ]);
 
-                routesData = await routesRes.json();
-                stationsData = await stationsRes.json();
+                if (!routesFresh) {
+                    routesData = routes;
+                    writeCache(CACHE_KEYS.routes, routesData);
+                }
+                if (!stationsFresh) {
+                    stationsData = stations;
+                    writeCache(CACHE_KEYS.stations, stationsData);
+                }
 
-                // Draw both
-                renderRouteList(routesData);    
-                drawRoutes(routesData);
-                drawStations(stationsData);
-
+                renderAll();
             } catch (e) {
-                console.error("Data loading error:", e);
+                console.error('Data loading error:', e);
             }
         }
 
@@ -287,7 +471,7 @@
 
         // --- 3. LIVE REPORTS FIX ---
         function initReports() {
-            const src = new EventSource(`${BACKEND_URL}/reports/stream`);
+            const src = new EventSource(`${BACKEND_URL}/api/reports/stream`);
             src.addEventListener("report", e => {
                 const r = JSON.parse(e.data);
                 
@@ -323,7 +507,7 @@
         }
 
         function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
-        function goBack() { window.location.href = 'index.html'; }
+        function goBack() { globalThis.location.href = 'index.html'; }
 
         window.onload = () => {
             initMap();

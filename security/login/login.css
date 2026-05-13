@@ -1,0 +1,321 @@
+ :root {
+     --orange: #E67514;
+     --green: #06923E;
+     --dark: #212121;
+     --light-gray: #f4f7f6;
+ }
+
+ * {
+     box-sizing: border-box;
+     margin: 0;
+     padding: 0;
+     font-family: "Segoe UI", Roboto, Arial, sans-serif;
+ }
+
+ body {
+     min-height: 100vh;
+     background: var(--light-gray);
+     color: var(--dark);
+    background-image: url(../../img/busApp.webp.jpg);
+     background-size: cover;
+     background-repeat: no-repeat;
+     background-position: right;
+     background-attachment: fixed;
+     overflow: hidden;
+ }
+
+ .login-page {
+     min-height: 100vh;
+     width: 100%;
+     background:
+         linear-gradient(90deg,
+             rgba(33, 33, 33, 0.35) 0%,
+             rgba(33, 33, 33, 0.20) 35%,
+             rgba(33, 33, 33, 0.08) 60%,
+             rgba(33, 33, 33, 0.00) 100%),
+         url("../../img/busApp.webp.jpg") center/cover no-repeat;
+     /* adjust path */
+     display: flex;
+     align-items: center;
+     justify-content: flex-start;
+     padding: clamp(16px, 4vw, 48px);
+ }
+
+ .login-card {
+     width: min(420px, 92vw);
+     border-radius: 18px;
+     padding: 28px 24px;
+    background: rgba(12, 12, 12, 0);
+     border: 1px solid rgba(255, 255, 255, 0.45);
+     box-shadow: 0 10px 30px rgba(33, 33, 33, 0.20);
+     backdrop-filter: blur(2px);
+     -webkit-backdrop-filter: blur(8px);
+    color: #f3f3f3;
+ }
+
+.portal-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: inherit;
+    margin-bottom: 14px;
+}
+
+.portal-logo__icon {
+    font-size: 1.35rem;
+    color: var(--orange);
+    line-height: 1;
+}
+
+.portal-logo__text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+}
+
+.portal-logo__title {
+    font-weight: 800;
+    font-size: 0.95rem;
+    color: #f7f7f7;
+}
+
+.portal-logo__subtitle {
+    font-size: 0.68rem;
+    color: #cfcfcf;
+}
+
+.portal-logo:hover .portal-logo__title {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+ .brand {
+     display: flex;
+     align-items: center;
+     gap: 10px;
+     margin-bottom: 14px;
+ }
+
+ .brand-dot {
+     width: 12px;
+     height: 12px;
+     border-radius: 999px;
+     background: var(--orange);
+     box-shadow: 18px 0 0 var(--green);
+     margin-right: 22px;
+ }
+
+ .brand h1 {
+     font-size: 1.2rem;
+     font-weight: 700;
+    color: #f7f7f7;
+ }
+
+ .subtitle {
+     font-size: 0.95rem;
+     line-height: 1.45;
+    color: #dddddd;
+     margin-bottom: 18px;
+ }
+
+ .accent-line {
+     width: 72px;
+     height: 4px;
+     border-radius: 999px;
+     background: linear-gradient(90deg, var(--orange), var(--green));
+     margin-bottom: 20px;
+ }
+
+.status {
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.84rem;
+    margin-bottom: 12px;
+    border: 1px solid transparent;
+    background: rgba(0, 0, 0, 0.35);
+    color: #f3f3f3;
+}
+
+.status.success {
+    border-color: #4d8f68;
+}
+
+.status.warn {
+    border-color: #b57a2b;
+}
+
+ .login-form {
+     display: flex;
+     flex-direction: column;
+     gap: 12px;
+     margin-bottom: 14px;
+ }
+
+ .login-form label {
+     font-size: 0.9rem;
+     font-weight: 600;
+    color: #f1f1f1;
+     margin-bottom: 4px;
+     display: inline-block;
+ }
+
+ .input-group {
+     display: flex;
+     flex-direction: column;
+ }
+
+ .login-form input {
+     width: 100%;
+     height: 42px;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+     border-radius: 10px;
+     padding: 0 12px;
+     font-size: 0.95rem;
+    background: rgba(0, 0, 0, 0.35);
+    color: #ffffff;
+     outline: none;
+     transition: border-color 0.2s, box-shadow 0.2s;
+ }
+
+.login-form input::placeholder {
+    color: #d0d0d0;
+}
+
+ .login-form input:focus {
+     border-color: var(--green);
+     box-shadow: 0 0 0 3px rgba(6, 146, 62, 0.15);
+ }
+
+ .actions {
+     display: grid;
+     grid-template-columns: 1fr 1fr;
+     gap: 10px;
+     margin-top: 6px;
+ }
+
+ .btn {
+     height: 42px;
+     border: none;
+     border-radius: 10px;
+     cursor: pointer;
+     font-weight: 700;
+     font-size: 0.92rem;
+     transition: transform 0.08s ease, opacity 0.2s ease;
+ }
+
+ .btn:active {
+     transform: translateY(1px);
+ }
+
+ .btn-login {
+     background: var(--green);
+     color: #fff;
+ }
+
+ .btn-login:hover {
+     opacity: 0.92;
+ }
+
+ .btn-register {
+     background: var(--orange);
+     color: #fff;
+ }
+
+ .btn-register:hover {
+     opacity: 0.92;
+ }
+
+ .divider {
+     display: flex;
+     align-items: center;
+     gap: 10px;
+     margin: 14px 0 10px;
+    color: #e1e1e1;
+     font-size: 0.82rem;
+ }
+
+ .divider::before,
+ .divider::after {
+     content: "";
+     flex: 1;
+     height: 1px;
+    background: rgba(255, 255, 255, 0.35);
+ }
+
+ .google-slot-label {
+     font-size: 0.82rem;
+    color: #e6e6e6;
+     margin-bottom: 8px;
+     font-weight: 600;
+ }
+
+ #googleSignInDiv {
+     width: 100%;
+    display: flex;
+    justify-content: stretch;
+ }
+ .google-slot {
+     min-height: 44px;
+     width: 100%;
+    border: 1px dashed rgba(255, 255, 255, 0.35);
+     border-radius: 10px;
+    background: rgba(0, 0, 0, 0.25);
+     display: flex;
+     align-items: center;
+     justify-content: center;
+     
+     margin-bottom: 10px;
+ }
+#googleSignInDiv > div {
+        width: 100% !important;
+}
+
+#googleSignInDiv iframe {
+        width: 100% !important;
+        min-width: 100% !important;
+        margin: 0 auto;
+}
+
+ .helper-text {
+     font-size: 0.8rem;
+    color: #d6d6d6;
+     line-height: 1.4;
+ }
+
+ .footer-note {
+     margin-top: 14px;
+     font-size: 0.75rem;
+    color: #d0d0d0;
+ }
+
+ @media (max-width: 640px) {
+     .login-page {
+         justify-content: center;
+        background:
+            linear-gradient(180deg,
+                rgba(33, 33, 33, 0.55) 0%,
+                rgba(33, 33, 33, 0.28) 60%,
+                rgba(33, 33, 33, 0.10) 100%),
+            url("../../img/backgroung-mobile.webp") 60% center/cover no-repeat;
+     }
+
+     .login-card {
+        width: min(360px, 92vw);
+        max-width: 92vw;
+         padding: 22px 18px;
+     }
+
+    .actions {
+        grid-template-columns: 1fr;
+    }
+    body {
+        background: #101010;
+        background-image: url("../../img/backgroung-mobile.webp");
+        background-size: cover;
+        background-repeat: no-repeat;
+        background-position: center;
+        background-attachment: scroll;
+        overflow: auto;
+    }
+ }
