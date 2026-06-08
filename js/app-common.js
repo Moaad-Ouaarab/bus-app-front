@@ -9,7 +9,7 @@
 
     const config = globalThis.BusAppConfig ?? {};
 
-    const originalFetch = globalThis.fetch.bind(globalThis);
+    const originalFetch = globalThis.fetch;
 
     // Expose BACKEND_URL as a global (used by existing inline scripts)
     if (!globalThis.BACKEND_URL) {
@@ -68,21 +68,28 @@
         return requestUrl.includes('/api/auth/');
     }
 
-    async function refreshAccessToken() {
-        if (!refreshPromise) {
-            refreshPromise = originalFetch(`${globalThis.BACKEND_URL}/api/auth/refresh`, {
-                method: 'POST',
-                credentials: 'include'
-            }).finally(() => {
-                refreshPromise = null;
-            });
-        }
-
-        const refreshResponse = await refreshPromise;
-        if (!refreshResponse.ok) {
-            throw new Error('Refresh token expired or missing');
-        }
+ async function refreshAccessToken() {
+    if (!refreshPromise) {
+        refreshPromise = originalFetch(`${globalThis.BACKEND_URL}/api/auth/refresh`, {
+            method: 'POST',
+            credentials: 'include'
+        })
+        .then(res => {
+            if (!res.ok) throw new Error('Refresh token expired or missing');
+            return res.json(); // or res.text() / omit if cookie-only
+        })
+        .catch(err => {
+            // Don't cache failures — clear immediately so next call can retry
+            // but still propagate the error to all current waiters
+            throw err;
+        })
+        .finally(() => {
+            refreshPromise = null;
+        });
     }
+
+    return await refreshPromise;
+}
 
     const smartFetch = async (url, options = {}) => {
         const requestOptions = { ...options, credentials: 'include' };
